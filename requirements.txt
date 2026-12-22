@@ -1,0 +1,4 @@
+# Python packages used by .github/workflows/build-portfolio.yml
+numpy
+matplotlib
+cairosvg
