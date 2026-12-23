@@ -46,6 +46,9 @@ def validate_summary(data: dict[str, Any]) -> list[str]:
         errors.append("metric_sources must be an object")
         sources = {}
 
+    for key in sorted(metrics.keys() - set(METRIC_KEYS)):
+        errors.append(f"metrics.{key} is not recognised")
+
     numeric_count = 0
     for key in METRIC_KEYS:
         value = metrics.get(key)
