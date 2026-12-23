@@ -18,6 +18,14 @@ class ResultsSummaryTests(unittest.TestCase):
             (ROOT / "results_summary.json").read_text(encoding="utf-8")
         )
 
+    def test_unknown_metric_keys_are_rejected(self) -> None:
+        for value in (120, None):
+            with self.subTest(value=value):
+                self.summary["metrics"]["hsnm_mv"] = value
+                self.assertIn(
+                    "metrics.hsnm_mv is not recognised", validate_summary(self.summary)
+                )
+
     def test_committed_summary_is_valid(self) -> None:
         self.assertEqual(validate_summary(self.summary), [])
 
