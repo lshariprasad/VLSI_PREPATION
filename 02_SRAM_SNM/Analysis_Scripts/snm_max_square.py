@@ -35,6 +35,11 @@ def rotated_lobe_margins(x1, y1, x2, y2, n=4001):
     hi = min(pairs[0][0].max(), pairs[1][0].max())
     if hi <= lo:
         raise ValueError("VTCs have no common rotated-coordinate interval")
+    if not lo < 0 < hi or int(n) < 2:
+        raise ValueError(
+            "SNM requires both lobes: sweep both VTCs across x = y "
+            "and use at least two grid points"
+        )
     uq = np.linspace(lo, hi, int(n))
     v1 = np.interp(uq, pairs[0][0], pairs[0][1])
     v2 = np.interp(uq, pairs[1][0], pairs[1][1])
