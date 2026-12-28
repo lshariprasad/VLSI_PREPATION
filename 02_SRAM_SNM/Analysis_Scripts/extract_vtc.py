@@ -18,16 +18,20 @@ def read_table(path: Path) -> dict[str, np.ndarray]:
     if delimiter is None:
         raise ValueError("Expected CSV or TSV export; binary .raw must be exported from the simulator first")
     rows = list(csv.reader(lines, delimiter=delimiter))
-    headers = [header.strip().strip('"') for header in rows[0]]
-    columns = {header: [] for header in headers}
+    columns: dict[str, list[float]] = {}
+    for label in rows[0]:
+        header = label.strip().strip('"').strip()
+        if header in columns:
+            raise ValueError(f"Duplicate signal label {header!r} in {path}")
+        columns[header] = []
     for row in rows[1:]:
-        if len(row) != len(headers):
+        if len(row) != len(columns):
             continue
         try:
             values = [float(value.strip().strip('"')) for value in row]
         except ValueError:
             continue
-        for header, value in zip(headers, values):
+        for header, value in zip(columns, values):
             columns[header].append(value)
     result = {key: np.asarray(values, dtype=float) for key, values in columns.items()}
     if not result or not any(len(values) for values in result.values()):
@@ -86,8 +90,16 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--columns", nargs="*")
     args = parser.parse_args()
-    data = load(args.input)
+    try:
+        data = load(args.input)
+    except ValueError as exc:
+        parser.error(str(exc))
     keys = args.columns or list(data)
+    seen = set()
+    for key in keys:
+        if key in seen:
+            parser.error(f"Duplicate column {key!r} in --columns")
+        seen.add(key)
     missing = [key for key in keys if key not in data]
     if missing:
         raise SystemExit(f"Missing columns {missing}; available: {list(data)}")
