@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout allowed repository and branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: portfolio-upgrade
           persist-credentials: true
